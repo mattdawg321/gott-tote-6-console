@@ -1,40 +1,37 @@
 # Gott Tote 6 bench console
 
-Sized for a Bambu Lab H2C. Every piece fits the smaller nozzle area (305 x 320 mm) in one shot. Nothing is split.
+Replica of the bolted tray. Tall cooler bin, hand hole, two drink wells with a shallow center tray, a side ear, and a seat hook. Four pieces, screwed together on the rails.
 
-Bolt-together tray: tall cooler bin, center rails with a hand hole, two drink wells and a shallow litter bin, curved seat hook under the back. The laps were checked in the model: 12 rail screws and 2 hook screws line up, the mating faces have a 0.35 mm gap, and the parts do not intersect.
+Printer is a Bambu Lab H2C. No splits.
 
 ## Fit
 
+The pocket is sized for a Gott Tote 6, model 1806: 10.5 in long by 7.5 in wide. It sits on the bin floor, spans the hand hole, and lands on the floor ahead of the hole.
+
 | | Size |
 | --- | --- |
-| Cooler pocket | 270 x 206 mm (10.63 x 8.12 in) |
-| Bin walls | 88 mm, about 3.5 in of grab |
-| Overall | 410 x 238 mm (16.1 x 9.38 in) |
-| Left well | 80 mm |
-| Right well | 66 mm |
+| Cooler it is built for | 10.5 x 7.5 x 9 in |
+| Pocket | 277 x 199 mm, walls 78 mm tall |
+| Big well | 82 mm |
+| Small well | 62 mm |
+| Overall | 432 x 235 mm, ear sticks out to 273 mm |
 
-An 8 in wide cooler has about 1.5 mm of clearance each side. Tape it and drop it in before a long print.
+If your tote measures wider than 7.5 in, do not print the long job until you check it against the pocket.
 
 ## H2C
 
-PETG, 0.4 mm nozzle, 0.20 mm layers, 4 walls, 25% gyroid. Textured PEI. No supports on the bay, bridge, or cup pod. The hook horn may want a little support at the tip.
+PETG, 0.4 mm nozzle, 0.20 mm layers, 4 walls, 25% gyroid. Textured PEI. No supports on the bay, bridge, or cup pod.
 
-Two plates, length along Y:
-
-1. Cooler bay + center bridge
-2. Cup pod + seat hook
-
-| File | On the bed |
+| Plate | Parts |
 | --- | --- |
-| `01_cooler_bay` | flat, bin up |
-| `02_center_bridge` | flat |
-| `03_cup_pod` | flat, cups up |
-| `04_seat_hook` | flange down |
+| 1 | `01_cooler_bay` + `02_center_bridge`, length along Y |
+| 2 | `03_cup_pod` + `04_seat_hook` |
+
+The cup pod is 273 mm wide. Put that plate on the left nozzle (325 mm) or the full bed. Flat, pockets up. Hook flange down.
 
 ## Hardware
 
-- 12 x #8-32 x 1 in on the rails. Heads in the counterbores. Threads bite the pilot in the piece underneath. Do not crank them.
-- 2 x #8-32 x 3/4 in up through the seat hook into the bay rails.
+- 12 x #8-32 x 1 in on the rails. Head in the counterbore, threads into the piece underneath.
+- 2 x #8-32 x 3/4 in up through the hook into the right rear rail.
 
-Order: bridge onto the bay (6 screws), cup pod onto the bridge (6), hook under the back (2).
+Bridge onto the bay, cup pod onto the bridge, hook under the right rear corner.

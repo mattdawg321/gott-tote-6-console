@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Gott Tote 6 bench console.
 
-Matched to the bolted tray in the photos: tall cooler bin, low center
-rails with a hand hole, two drink wells and a litter bin up front, and a
-curved seat hook under the back. The pieces bolt together in the middle.
+Replica of the bolted tray: tall cooler bin, low rails with a hand hole,
+a sculpted front pod (large well, small well, shallow center tray), a side
+ear, and a curved seat hook. Pieces bolt together on the rails.
 
 Original geometry. No third-party names, logos, or part numbers.
+Printer: Bambu Lab H2C. Each piece fits the smaller nozzle area.
 """
 
 from __future__ import annotations
@@ -17,42 +18,52 @@ import cadquery as cq
 OUT = os.path.dirname(os.path.abspath(__file__))
 IN = 25.4
 
-# Bambu Lab H2C. One nozzle area is at least 305 x 320 mm, so every piece
-# prints in one shot. No bed splits.
-RAIL_T = 16.0
-# 8 in cooler, 1.5 mm of clearance each side. The rail outside that pocket
-# is wide enough for a #8 screw head without eating the lap.
-POCKET_W = 8.0 * IN + 3.0  # 206.2 mm, 8.12 in
-OW = POCKET_W + 2 * RAIL_T  # 238.2 mm, 9.38 in
-NOSE = 410.0
+# Gott Tote 6 (model 1806), the measured listing: 10.5 in long, 7.5 in wide.
+# Pocket is that plus a little air so the cooler drops between the rails.
+COOLER_L = 10.5 * IN
+COOLER_W = 7.5 * IN
+POCKET_L = COOLER_L + 10.0  # 276.7 mm
+POCKET_W = COOLER_W + 8.0  # 198.5 mm
+
+# Same outer width as the tray in the photo, 9.25 in.
+OW = 9.25 * IN  # 234.95
+RAIL_T = (OW - POCKET_W) / 2  # ~18.2 mm, enough for a #8 head
+NOSE = 432.0
 
 WALL = 8.0
 FLOOR = 6.0
-RAIL_H = 30.0
-R_CURVE = 58.0
-BIN_H = RAIL_H + R_CURVE  # 88 mm, about 3.5 in of grab
-CUP_H = 62.0
+RAIL_H = 28.0
+R_CURVE = 50.0
+BIN_H = RAIL_H + R_CURVE  # 78 mm of grab on a 9 in cooler
+CUP_H = 58.0
 
-POCKET_L = 270.0  # 10.63 in
-
-Y_WIN0 = 100.0
-Y_WIN1 = 228.0
-Y_CURVE0 = 108.0
-Y_CURVE1 = Y_CURVE0 + R_CURVE  # 166
-J1 = 176.0
-J2 = 230.0
-LAP = 34.0
+# y = 0 is the back of the bin. +y runs toward the cup pod.
+Y_WIN0 = 118.0
+Y_WIN1 = 236.0
+Y_CURVE0 = 96.0
+Y_CURVE1 = Y_CURVE0 + R_CURVE  # 146
+J1 = 168.0
+J2 = 250.0
+LAP = 32.0
+CUP_Y0 = J2 + LAP  # 282, just past the cooler nose
 SPLIT = 14.0
 GAP = 0.35
 
-# #8-32. Twelve 1 in screws on the rails, two 3/4 in screws on the hook.
 CLR_R = 2.35
 PILOT_R = 1.75
 CB_R = 4.9
 CB_D = 2.6
 
-BED_H2C_X = 305.0  # right nozzle, the smaller of the two
+BED_H2C_X = 305.0
 BED_H2C_Y = 320.0
+
+# Cup layout, packed like the photo: big well left and rearward,
+# small well right and forward, shallow tray in the saddle.
+BIG_C = (-50.0, CUP_Y0 + 46.0)
+BIG_R = 41.0
+SML_C = (52.0, CUP_Y0 + 108.0)
+SML_R = 31.0
+TRAY_C = (2.0, CUP_Y0 + 78.0)
 
 
 def box(x0, y0, z0, x1, y1, z1):
@@ -87,7 +98,7 @@ def rail_xs():
 
 
 def screw_ys(joint):
-    return [joint + 8.0, joint + 17.0, joint + 26.0]
+    return [joint + 8.0, joint + 16.0, joint + 24.0]
 
 
 def rails(y0, y1, z0, z1):
@@ -99,9 +110,9 @@ def rails(y0, y1, z0, z1):
 def make_window():
     x0 = -OW / 2 + RAIL_T
     x1 = OW / 2 - RAIL_T
-    block = box(x0, Y_WIN0, -2, x1, Y_WIN1, BIN_H)
+    block = box(x0 + 1.0, Y_WIN0, -4, x1 - 1.0, Y_WIN1, BIN_H + 4)
     try:
-        block = block.edges("|Z").fillet(16)
+        block = block.edges("|Z").fillet(12)
     except Exception as exc:
         print("window fillet skipped:", exc)
     return block
@@ -136,34 +147,29 @@ def pilots(points):
     return holes
 
 
-def bin_walls(y0, y1, z1):
-    # Same thickness as the bolt rails so the lap is not inside the pocket.
-    left = box(-OW / 2, y0, 0, -OW / 2 + RAIL_T, y1, z1)
-    right = box(OW / 2 - RAIL_T, y0, 0, OW / 2, y1, z1)
-    return left.union(right)
-
-
 def pocket_cutter():
+    # Stays inside the rails so it cannot eat the screw laps.
     cutter = box(
-        -POCKET_W / 2, WALL, FLOOR, POCKET_W / 2, WALL + POCKET_L, BIN_H + 8
+        -POCKET_W / 2,
+        WALL,
+        FLOOR,
+        POCKET_W / 2,
+        WALL + POCKET_L,
+        BIN_H + 10,
     )
     try:
-        cutter = cutter.edges("|Z").fillet(14)
+        cutter = cutter.edges("|Z").fillet(10)
     except Exception as exc:
         print("pocket fillet skipped:", exc)
     return cutter
 
 
-def back_notch():
-    return cyl_z(0, WALL * 0.2, BIN_H - 20, BIN_H + 6, 18)
-
-
 def cooler_bay(window):
     y_end = J1 + LAP
     parts = [
-        box(-OW / 2, 0, 0, OW / 2, Y_WIN0, FLOOR),
+        box(-OW / 2, 0, 0, OW / 2, Y_WIN0 + 2, FLOOR),
         box(-OW / 2, 0, 0, OW / 2, WALL, BIN_H),
-        bin_walls(0, Y_CURVE1, BIN_H),
+        rails(0, Y_CURVE1, 0, BIN_H),
         rails(Y_WIN0, J1, 0, RAIL_H),
         rails(J1, y_end, 0, SPLIT - GAP),
     ]
@@ -171,17 +177,32 @@ def cooler_bay(window):
     body = body.cut(pocket_cutter())
     body = body.cut(window)
     body = body.cut(curve_cutter())
-    body = body.cut(back_notch())
-    body = body.cut(cyl_z(0, 70, -1, FLOOR + 1, 3.0))
+    # Small drain in the back wall, like the photo. Not a big notch.
+    body = body.cut(cyl_z(0, WALL * 0.55, BIN_H * 0.55, BIN_H * 0.55 + 8, 3.2))
+    body = body.cut(cyl_z(0, 78, -1, FLOOR + 1, 3.0))
     body = body.cut(pilots([(x, y) for x in rail_xs() for y in screw_ys(J1)]))
+    try:
+        body = body.edges("|Z").fillet(2.4)
+    except Exception as exc:
+        print("bay corner fillet skipped:", exc)
     return body
 
 
 def center_bridge(window):
+    # Floor ahead of the hand hole so the cooler nose has something to sit on.
+    rest = box(
+        -POCKET_W / 2 + 0.4,
+        Y_WIN1 - 0.2,
+        0,
+        POCKET_W / 2 - 0.4,
+        J2 + LAP,
+        FLOOR,
+    )
     parts = [
         rails(J1, J1 + LAP, SPLIT + GAP, RAIL_H),
         rails(J1 + LAP, J2, 0, RAIL_H),
         rails(J2, J2 + LAP, 0, SPLIT - GAP),
+        rest,
     ]
     body = fuse(parts)
     body = body.cut(window)
@@ -193,150 +214,104 @@ def center_bridge(window):
 
 
 def cup_shell():
-    y0 = J2 + LAP
-    r = 34.0
+    y0 = CUP_Y0
+    r = 36.0
     main = box(-OW / 2, y0, 0, OW / 2, NOSE - r, CUP_H)
     mid = box(-OW / 2 + r, y0, 0, OW / 2 - r, NOSE, CUP_H)
     c1 = cyl_z(-OW / 2 + r, NOSE - r, 0, CUP_H, r)
     c2 = cyl_z(OW / 2 - r, NOSE - r, 0, CUP_H, r)
-    return fuse([main, mid, c1, c2])
+    # The pod cheeks bulge a little past the rails, like the photo.
+    cheek = 8.0
+    bulge = box(-OW / 2 - cheek, y0 + 8, 0, OW / 2 + cheek, NOSE - r - 6, CUP_H - 6)
+    try:
+        bulge = bulge.edges("|Z").fillet(16)
+    except Exception as exc:
+        print("bulge fillet skipped:", exc)
+    return fuse([main, mid, c1, c2, bulge])
 
 
-def round_pod_shoulder(body):
-    y0 = J2 + LAP
-    radius = CUP_H - RAIL_H
-    for sign in (-1, 1):
-        outer = sign * OW / 2
-        inner = sign * (OW / 2 - WALL - 4)
-        xa, xb = (inner, outer) if inner < outer else (outer, inner)
-        corner = box(xa - 0.4, y0 - 0.4, RAIL_H, xb + 0.4, y0 + radius + 1, CUP_H + 3)
-        disk = (
-            cq.Workplane("YZ")
-            .center(y0 + radius, RAIL_H)
-            .circle(radius)
-            .extrude(OW + 20, both=True)
-        )
-        filler = disk.intersect(
-            box(xa - 1, y0 - 1, RAIL_H - 1, xb + 1, y0 + radius + 1, CUP_H + 3)
-        )
-        body = body.cut(corner).union(filler)
-    return body
+def side_ear():
+    """Flat ear with a round boss, on the left of the pod."""
+    y0 = CUP_Y0 + 4
+    pad = box(-OW / 2 - 30, y0, 0, -OW / 2 + 0.4, y0 + 42, 18)
+    try:
+        pad = pad.edges("|Z").fillet(6)
+    except Exception as exc:
+        print("ear fillet skipped:", exc)
+    boss = cyl_z(-OW / 2 - 14, y0 + 22, 12, 26, 9)
+    return pad.union(boss)
 
 
 def cup_pod():
     cap = rails(J2, J2 + LAP, SPLIT + GAP, RAIL_H)
-    deck = box(-OW / 2, J2 + LAP, 0, OW / 2, 312, FLOOR + 4)
-    body = fuse([cap, deck, cup_shell()])
+    body = fuse([cap, cup_shell(), side_ear()])
 
-    litter = box(-52, 292, CUP_H - 18, 52, 352, CUP_H + 2)
-    try:
-        litter = litter.edges("|Z").fillet(10)
-    except Exception as exc:
-        print("litter fillet skipped:", exc)
-    body = body.cut(litter)
+    # Deep wells. Floors stay 5 mm thick.
+    body = body.cut(cyl_z(BIG_C[0], BIG_C[1], 5.0, CUP_H + 2, BIG_R))
+    body = body.cut(cyl_z(SML_C[0], SML_C[1], 5.0, CUP_H + 2, SML_R))
+    body = body.cut(cyl_z(BIG_C[0], BIG_C[1], -1, 3.2, 2.4))
+    body = body.cut(cyl_z(SML_C[0], SML_C[1], -1, 3.2, 2.4))
 
-    body = body.cut(cyl_z(-58, 352, CUP_H - 52, CUP_H + 2, 40))
-    body = body.cut(cyl_z(66, 352, CUP_H - 50, CUP_H + 2, 33))
-    saddle = box(-20, 332, CUP_H - 16, 36, 372, CUP_H + 2)
-    try:
-        saddle = saddle.edges("|Z").fillet(8)
-    except Exception as exc:
-        print("saddle fillet skipped:", exc)
-    body = body.cut(saddle)
+    # Shallow center tray, rotated so it sits in the saddle between the wells.
+    tray = (
+        cq.Workplane("XY")
+        .center(TRAY_C[0], TRAY_C[1])
+        .ellipse(26, 38)
+        .extrude(16)
+        .translate((0, 0, CUP_H - 14))
+    )
+    tray = tray.rotate((TRAY_C[0], TRAY_C[1], 0), (TRAY_C[0], TRAY_C[1], 1), -28)
+    body = body.cut(tray)
 
-    body = body.cut(cyl_z(-58, 352, -1, 4, 2.5))
-    body = body.cut(cyl_z(66, 352, -1, 4, 2.5))
-    body = body.cut(box(-OW / 2 - 1, 330, 24, -OW / 2 + 5, 372, 36))
+    # Little rectangular recess in the front-left rim.
+    body = body.cut(box(-78, NOSE - 28, CUP_H - 12, -46, NOSE - 8, CUP_H + 2))
 
     pts = [(x, y) for x in rail_xs() for y in screw_ys(J2)]
     body = body.cut(clearance_and_counterbore(pts, RAIL_H))
-    return round_pod_shoulder(body)
-
-
-def hook_screw_xs():
-    # Centered in the side rail, clear of the cooler pocket.
-    return rail_xs()
-
-
-def seat_hook():
-    flange = box(-OW / 2, 16, -10, OW / 2, 78, 0)
-    outer = (
-        cq.Workplane("YZ")
-        .center(20, -10)
-        .circle(50)
-        .extrude(OW)
-        .translate((-OW / 2, 0, 0))
-    )
-    inner = (
-        cq.Workplane("YZ")
-        .center(20, -10)
-        .circle(34)
-        .extrude(OW + 4)
-        .translate((-OW / 2 - 2, 0, 0))
-    )
-    horn = outer.cut(inner)
-    keep = box(-OW / 2 - 2, 20 - 58, -10 - 58, OW / 2 + 2, 22, -8)
-    body = flange.union(horn.intersect(keep))
-    for x in hook_screw_xs():
-        body = body.cut(cyl_z(x, 46, -12, 1, CLR_R))
-        body = body.cut(cyl_z(x, 46, -12, -10 + CB_D, CB_R))
     return body
 
 
+def seat_hook():
+    """Curved beak on the right rear corner. Two screws up into the bay rail."""
+    flange = box(OW / 2 - RAIL_T - 2, 18, -8, OW / 2 + 0.2, 74, 0)
+    outer = (
+        cq.Workplane("XZ")
+        .center(OW / 2 - 2, 6)
+        .circle(34)
+        .extrude(40)
+        .translate((0, 26, 0))
+    )
+    inner = (
+        cq.Workplane("XZ")
+        .center(OW / 2 - 2, 6)
+        .circle(22)
+        .extrude(46)
+        .translate((0, 23, 0))
+    )
+    horn = outer.cut(inner)
+    keep = box(OW / 2 - 8, 24, -28, OW / 2 + 36, 70, 16)
+    body = flange.union(horn.intersect(keep))
+    for y in (36.0, 58.0):
+        x = OW / 2 - RAIL_T / 2
+        body = body.cut(cyl_z(x, y, -12, 1, CLR_R))
+        body = body.cut(cyl_z(x, y, -12, -8 + CB_D, CB_R))
+    return body
+
+
+def hook_screw_points():
+    x = OW / 2 - RAIL_T / 2
+    return [(x, 36.0), (x, 58.0)]
+
+
 def hook_pilots_in_bay(bay):
-    for x in hook_screw_xs():
-        bay = bay.cut(cyl_z(x, 46, -1, FLOOR - 0.4, PILOT_R))
+    for x, y in hook_screw_points():
+        bay = bay.cut(cyl_z(x, y, -1, FLOOR - 0.4, PILOT_R))
     return bay
 
 
 def bbox(shape):
     b = shape.val().BoundingBox()
     return b.xmin, b.ymin, b.zmin, b.xmax, b.ymax, b.zmax
-
-
-def xlen(shape):
-    b = shape.val().BoundingBox()
-    return b.xmax - b.xmin
-
-
-def ylen(shape):
-    b = shape.val().BoundingBox()
-    return b.ymax - b.ymin
-
-
-def shiplap_x(shape, z_split=4.0, reach=10.0):
-    bb = shape.val().BoundingBox()
-    pad = 30
-    left = shape.intersect(
-        box(bb.xmin - pad, bb.ymin - pad, bb.zmin - pad, reach, bb.ymax + pad, bb.zmax + pad)
-    )
-    left = left.cut(
-        box(-0.01, bb.ymin - pad, z_split, reach + pad, bb.ymax + pad, bb.zmax + pad)
-    )
-    right = shape.intersect(
-        box(-reach, bb.ymin - pad, bb.zmin - pad, bb.xmax + pad, bb.ymax + pad, bb.zmax + pad)
-    )
-    right = right.cut(
-        box(-reach - pad, bb.ymin - pad, bb.zmin - pad, 0.01, bb.ymax + pad, z_split)
-    )
-
-    y = bb.ymin + 28
-    pts = []
-    while y < bb.ymax - 22:
-        pts.append((0.0, y))
-        y += 74
-    if len(pts) < 2:
-        pts = [(0.0, (bb.ymin + bb.ymax) / 2)]
-    holes = None
-    pilot_h = None
-    for x, yy in pts:
-        shaft = cyl_z(x, yy, bb.zmin - 1, bb.zmax + 1, CLR_R).union(
-            cyl_z(x, yy, bb.zmax - CB_D, bb.zmax + 1, CB_R)
-        )
-        holes = shaft if holes is None else holes.union(shaft)
-        pilot = cyl_z(x, yy, bb.zmin - 1, z_split + 1, PILOT_R)
-        pilot_h = pilot if pilot_h is None else pilot_h.union(pilot)
-    return left.cut(pilot_h), right.cut(holes), len(pts)
 
 
 def export_stl(shape, path):
@@ -353,14 +328,14 @@ def render(shapes, path, azim, elev):
 
     polys = []
     for shape in shapes:
-        verts, tris = shape.val().tessellate(1.6)
+        verts, tris = shape.val().tessellate(1.8)
         v = np.array([(p.x, p.y, p.z) for p in verts])
         polys.append(v[np.array(tris)])
     faces = np.concatenate(polys, axis=0)
-    fig = plt.figure(figsize=(10, 7.2), facecolor="#f4f1ea")
-    ax = fig.add_subplot(111, projection="3d", facecolor="#f4f1ea")
+    fig = plt.figure(figsize=(8, 10), facecolor="white")
+    ax = fig.add_subplot(111, projection="3d", facecolor="white")
     coll = Poly3DCollection(
-        faces, alpha=1, facecolor="#2a2a2a", edgecolor="#161616", linewidths=0.04
+        faces, alpha=1, facecolor="#2c2c2c", edgecolor="#1a1a1a", linewidths=0.03
     )
     ax.add_collection3d(coll)
     mins = faces.reshape(-1, 3).min(axis=0)
@@ -369,23 +344,21 @@ def render(shapes, path, azim, elev):
     span = (maxs - mins).max() / 2
     ax.set_xlim(center[0] - span, center[0] + span)
     ax.set_ylim(center[1] - span, center[1] + span)
-    ax.set_zlim(center[2] - span, center[2] + span)
+    ax.set_zlim(center[2] - span * 0.72, center[2] + span * 0.72)
     ax.view_init(elev=elev, azim=azim)
     ax.set_axis_off()
     fig.tight_layout()
-    fig.savefig(path, dpi=130)
+    fig.savefig(path, dpi=120)
     plt.close(fig)
 
 
 def main():
     print(
-        "pocket {:.1f} x {:.1f} mm ({:.2f} x {:.2f} in)".format(
-            POCKET_L, POCKET_W, POCKET_L / IN, POCKET_W / IN
+        "cooler {:.2f} x {:.2f} in, pocket {:.1f} x {:.1f} mm, rail {:.1f} mm".format(
+            COOLER_L / IN, COOLER_W / IN, POCKET_L, POCKET_W, RAIL_T
         )
     )
-    print(
-        "overall {:.1f} x {:.1f} mm ({:.2f} x {:.2f} in)".format(NOSE, OW, NOSE / IN, OW / IN)
-    )
+    print("overall {:.1f} x {:.1f} mm".format(NOSE, OW))
     window = make_window()
     print("bay...")
     bay = hook_pilots_in_bay(cooler_bay(window))
@@ -395,7 +368,6 @@ def main():
     pod = cup_pod()
     print("hook...")
     hook = seat_hook()
-
     parts = {
         "01_cooler_bay": bay,
         "02_center_bridge": bridge,
@@ -408,26 +380,27 @@ def main():
             f"  {name:18} {bb[3]-bb[0]:6.1f} x {bb[4]-bb[1]:6.1f} x {bb[5]-bb[2]:5.1f} mm"
         )
 
-    stl_root = os.path.join(OUT, "stl")
-    os.makedirs(stl_root, exist_ok=True)
-    folder = os.path.join(stl_root, "h2c")
+    folder = os.path.join(OUT, "stl", "h2c")
     os.makedirs(folder, exist_ok=True)
     for old in os.listdir(folder):
         os.remove(os.path.join(folder, old))
     for name, shape in parts.items():
         bb = bbox(shape)
         dx, dy = bb[3] - bb[0], bb[4] - bb[1]
-        if dx > BED_H2C_X or dy > BED_H2C_Y:
+        if max(dx, dy) > BED_H2C_X and min(dx, dy) > BED_H2C_Y:
+            raise SystemExit(f"{name} is {dx:.0f}x{dy:.0f}, does not fit the H2C")
+        if dx > BED_H2C_X and dy > BED_H2C_X:
+            raise SystemExit(f"{name} is {dx:.0f}x{dy:.0f}, does not fit the H2C")
+        if dx > BED_H2C_Y or dy > BED_H2C_Y:
             raise SystemExit(f"{name} is {dx:.0f}x{dy:.0f}, does not fit the H2C")
         export_stl(shape, os.path.join(folder, f"{name}.stl"))
-        print(f"  wrote h2c/{name}.stl  ({dx:.0f} x {dy:.0f} mm)")
-    print("  H2C: 12 rail screws + 2 hook screws, no splits")
+        print(f"  wrote h2c/{name}.stl")
 
     print("rendering...")
     shapes = [bay, bridge, pod, hook]
-    render(shapes, os.path.join(OUT, "preview_iso.png"), azim=-58, elev=24)
-    render(shapes, os.path.join(OUT, "preview_top.png"), azim=-90, elev=88)
-    render(shapes, os.path.join(OUT, "preview_side.png"), azim=0, elev=8)
+    render(shapes, os.path.join(OUT, "preview_iso.png"), azim=118, elev=28)
+    render(shapes, os.path.join(OUT, "preview_top.png"), azim=-90, elev=90)
+    render(shapes, os.path.join(OUT, "preview_side.png"), azim=0, elev=6)
     print("done")
 
 
