@@ -17,9 +17,13 @@ import cadquery as cq
 OUT = os.path.dirname(os.path.abspath(__file__))
 IN = 25.4
 
-# 9.25 in wide, same as the tray in the photos. A little longer than 15.75 in
-# so a 10.5 in cooler still has floor under the nose.
-OW = 9.25 * IN  # 234.95
+# Bambu Lab H2C. One nozzle area is at least 305 x 320 mm, so every piece
+# prints in one shot. No bed splits.
+RAIL_T = 16.0
+# 8 in cooler, 1.5 mm of clearance each side. The rail outside that pocket
+# is wide enough for a #8 screw head without eating the lap.
+POCKET_W = 8.0 * IN + 3.0  # 206.2 mm, 8.12 in
+OW = POCKET_W + 2 * RAIL_T  # 238.2 mm, 9.38 in
 NOSE = 410.0
 
 WALL = 8.0
@@ -27,10 +31,8 @@ FLOOR = 6.0
 RAIL_H = 30.0
 R_CURVE = 58.0
 BIN_H = RAIL_H + R_CURVE  # 88 mm, about 3.5 in of grab
-RAIL_T = 36.0
 CUP_H = 62.0
 
-POCKET_W = OW - 2 * WALL  # 218.95 mm, 8.62 in
 POCKET_L = 270.0  # 10.63 in
 
 Y_WIN0 = 100.0
@@ -49,8 +51,8 @@ PILOT_R = 1.75
 CB_R = 4.9
 CB_D = 2.6
 
-BED_250 = 248.0
-BED_220 = 210.0
+BED_H2C_X = 305.0  # right nozzle, the smaller of the two
+BED_H2C_Y = 320.0
 
 
 def box(x0, y0, z0, x1, y1, z1):
@@ -135,8 +137,9 @@ def pilots(points):
 
 
 def bin_walls(y0, y1, z1):
-    left = box(-OW / 2, y0, 0, -OW / 2 + WALL, y1, z1)
-    right = box(OW / 2 - WALL, y0, 0, OW / 2, y1, z1)
+    # Same thickness as the bolt rails so the lap is not inside the pocket.
+    left = box(-OW / 2, y0, 0, -OW / 2 + RAIL_T, y1, z1)
+    right = box(OW / 2 - RAIL_T, y0, 0, OW / 2, y1, z1)
     return left.union(right)
 
 
@@ -251,7 +254,8 @@ def cup_pod():
 
 
 def hook_screw_xs():
-    return (-OW / 2 + WALL / 2, OW / 2 - WALL / 2)
+    # Centered in the side rail, clear of the cooler pocket.
+    return rail_xs()
 
 
 def seat_hook():
@@ -406,23 +410,18 @@ def main():
 
     stl_root = os.path.join(OUT, "stl")
     os.makedirs(stl_root, exist_ok=True)
-    for bed, label in ((BED_250, "bed-250mm"), (BED_220, "bed-220mm")):
-        folder = os.path.join(stl_root, label)
-        os.makedirs(folder, exist_ok=True)
-        for old in os.listdir(folder):
-            os.remove(os.path.join(folder, old))
-        extras = 0
-        for name, shape in parts.items():
-            if xlen(shape) <= bed and ylen(shape) <= bed:
-                export_stl(shape, os.path.join(folder, f"{name}.stl"))
-                print(f"  wrote {label}/{name}.stl")
-            else:
-                left, right, n = shiplap_x(shape)
-                export_stl(left, os.path.join(folder, f"{name}_left.stl"))
-                export_stl(right, os.path.join(folder, f"{name}_right.stl"))
-                extras += n
-                print(f"  wrote {label}/{name} left/right (+{n})")
-        print(f"  {label}: 12 rail screws + 2 hook screws + {extras} splice screws")
+    folder = os.path.join(stl_root, "h2c")
+    os.makedirs(folder, exist_ok=True)
+    for old in os.listdir(folder):
+        os.remove(os.path.join(folder, old))
+    for name, shape in parts.items():
+        bb = bbox(shape)
+        dx, dy = bb[3] - bb[0], bb[4] - bb[1]
+        if dx > BED_H2C_X or dy > BED_H2C_Y:
+            raise SystemExit(f"{name} is {dx:.0f}x{dy:.0f}, does not fit the H2C")
+        export_stl(shape, os.path.join(folder, f"{name}.stl"))
+        print(f"  wrote h2c/{name}.stl  ({dx:.0f} x {dy:.0f} mm)")
+    print("  H2C: 12 rail screws + 2 hook screws, no splits")
 
     print("rendering...")
     shapes = [bay, bridge, pod, hook]
