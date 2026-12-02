@@ -28,14 +28,14 @@ POCKET_W = COOLER_W + 8.0  # 198.5 mm
 # Same outer width as the tray in the photo, 9.25 in.
 OW = 9.25 * IN  # 234.95
 RAIL_T = (OW - POCKET_W) / 2  # ~18.2 mm, enough for a #8 head
-NOSE = 432.0
+NOSE = 518.0
 
 WALL = 8.0
 FLOOR = 6.0
 RAIL_H = 28.0
 R_CURVE = 50.0
 BIN_H = RAIL_H + R_CURVE  # 78 mm of grab on a 9 in cooler
-CUP_H = 58.0
+CUP_H = 72.0
 
 # y = 0 is the back of the bin. +y runs toward the cup pod.
 Y_WIN0 = 118.0
@@ -57,13 +57,17 @@ CB_D = 2.6
 BED_H2C_X = 305.0
 BED_H2C_Y = 320.0
 
-# Both wells are the same. A 12 oz can is 66 mm. 84 mm leaves room
-# when the hole prints a little small.
-BIG_C = (-48.0, CUP_Y0 + 48.0)
+# Both wells are 84 mm. A 12 oz can is 66 mm.
+# The cubby holds a cigarette pack (87 x 56 x 23 mm) lying flat
+# and a lighter (81 x 25 x 14 mm) beside it, with room to spare.
+CUBBY_X0, CUBBY_X1 = -60.0, 60.0
+CUBBY_Y0 = CUP_Y0 + 16.0
+CUBBY_Y1 = CUBBY_Y0 + 114.0
+CUBBY_FLOOR = 6.0
+BIG_C = (-54.0, CUBBY_Y1 + 50.0)
+SML_C = (54.0, CUBBY_Y1 + 50.0)
 BIG_R = 42.0
-SML_C = (44.0, CUP_Y0 + 96.0)
 SML_R = 42.0
-TRAY_C = (-2.0, CUP_Y0 + 72.0)
 
 
 def box(x0, y0, z0, x1, y1, z1):
@@ -252,19 +256,13 @@ def cup_pod():
     body = body.cut(cyl_z(BIG_C[0], BIG_C[1], -1, 3.2, 2.4))
     body = body.cut(cyl_z(SML_C[0], SML_C[1], -1, 3.2, 2.4))
 
-    # Shallow center tray, rotated so it sits in the saddle between the wells.
-    tray = (
-        cq.Workplane("XY")
-        .center(TRAY_C[0], TRAY_C[1])
-        .ellipse(16, 22)
-        .extrude(16)
-        .translate((0, 0, CUP_H - 14))
-    )
-    tray = tray.rotate((TRAY_C[0], TRAY_C[1], 0), (TRAY_C[0], TRAY_C[1], 1), -28)
-    body = body.cut(tray)
-
-    # Little rectangular recess in the front-left rim.
-    body = body.cut(box(-78, NOSE - 28, CUP_H - 12, -46, NOSE - 8, CUP_H + 2))
+    # Center cubby. Deep enough to swallow a pack, wide enough for a lighter next to it.
+    cubby = box(CUBBY_X0, CUBBY_Y0, CUBBY_FLOOR, CUBBY_X1, CUBBY_Y1, CUP_H + 2)
+    try:
+        cubby = cubby.edges("|Z").fillet(8)
+    except Exception as exc:
+        print("cubby fillet skipped:", exc)
+    body = body.cut(cubby)
 
     pts = [(x, y) for x in rail_xs() for y in screw_ys(J2)]
     body = body.cut(clearance_and_counterbore(pts, RAIL_H))
