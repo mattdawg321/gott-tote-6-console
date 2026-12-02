@@ -57,13 +57,13 @@ CB_D = 2.6
 BED_H2C_X = 305.0
 BED_H2C_Y = 320.0
 
-# Cup layout, packed like the photo: big well left and rearward,
-# small well right and forward, shallow tray in the saddle.
+# Big well fits a tumbler. Small well is sized for a 12 oz can (66 mm)
+# with room for the hole to print a little tight.
 BIG_C = (-50.0, CUP_Y0 + 46.0)
 BIG_R = 41.0
-SML_C = (52.0, CUP_Y0 + 108.0)
-SML_R = 31.0
-TRAY_C = (2.0, CUP_Y0 + 78.0)
+SML_C = (42.0, CUP_Y0 + 88.0)
+SML_R = 39.0  # 78 mm
+TRAY_C = (-4.0, CUP_Y0 + 68.0)
 
 
 def box(x0, y0, z0, x1, y1, z1):
@@ -256,7 +256,7 @@ def cup_pod():
     tray = (
         cq.Workplane("XY")
         .center(TRAY_C[0], TRAY_C[1])
-        .ellipse(26, 38)
+        .ellipse(16, 22)
         .extrude(16)
         .translate((0, 0, CUP_H - 14))
     )
