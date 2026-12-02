@@ -57,13 +57,13 @@ CB_D = 2.6
 BED_H2C_X = 305.0
 BED_H2C_Y = 320.0
 
-# Big well fits a tumbler. Small well is sized for a 12 oz can (66 mm)
-# with room for the hole to print a little tight.
-BIG_C = (-50.0, CUP_Y0 + 46.0)
-BIG_R = 41.0
-SML_C = (42.0, CUP_Y0 + 88.0)
-SML_R = 39.0  # 78 mm
-TRAY_C = (-4.0, CUP_Y0 + 68.0)
+# Both wells are the same. A 12 oz can is 66 mm. 84 mm leaves room
+# when the hole prints a little small.
+BIG_C = (-48.0, CUP_Y0 + 48.0)
+BIG_R = 42.0
+SML_C = (44.0, CUP_Y0 + 96.0)
+SML_R = 42.0
+TRAY_C = (-2.0, CUP_Y0 + 72.0)
 
 
 def box(x0, y0, z0, x1, y1, z1):
