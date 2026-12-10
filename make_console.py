@@ -225,21 +225,9 @@ def cup_shell():
     return fuse([main, mid, c1, c2, bulge])
 
 
-def side_ear():
-    """Flat ear with a round boss, on the left of the pod."""
-    y0 = CUP_Y0 + 4
-    pad = box(-OW / 2 - 30, y0, 0, -OW / 2 + 0.4, y0 + 42, 18)
-    try:
-        pad = pad.edges("|Z").fillet(6)
-    except Exception as exc:
-        print("ear fillet skipped:", exc)
-    boss = cyl_z(-OW / 2 - 14, y0 + 22, 12, 26, 9)
-    return pad.union(boss)
-
-
 def cup_pod():
     cap = rails(J2, J2 + LAP, SPLIT + GAP, RAIL_H)
-    body = fuse([cap, cup_shell(), side_ear()])
+    body = fuse([cap, cup_shell()])
 
     # Deep wells. Floors stay 5 mm thick.
     body = body.cut(cyl_z(BIG_C[0], BIG_C[1], 5.0, CUP_H + 2, BIG_R))
