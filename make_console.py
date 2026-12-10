@@ -23,7 +23,7 @@ IN = 25.4
 COOLER_L = 10.5 * IN
 COOLER_W = 7.5 * IN
 POCKET_L = COOLER_L + 10.0  # 276.7 mm
-POCKET_W = COOLER_W + 8.0  # 198.5 mm
+POCKET_W = COOLER_W + 9.0  # 199.5 mm, 1 mm wider than the last pocket
 
 # Same outer width as the tray in the photo, 9.25 in.
 OW = 9.25 * IN  # 234.95
@@ -193,20 +193,11 @@ def cooler_bay(window):
 
 
 def center_bridge(window):
-    # Floor ahead of the hand hole so the cooler nose has something to sit on.
-    rest = box(
-        -POCKET_W / 2 + 0.4,
-        Y_WIN1 - 0.2,
-        0,
-        POCKET_W / 2 - 0.4,
-        J2 + LAP,
-        FLOOR,
-    )
+    # Rails only. No center floor. Same lap and screw pattern on both ends.
     parts = [
         rails(J1, J1 + LAP, SPLIT + GAP, RAIL_H),
         rails(J1 + LAP, J2, 0, RAIL_H),
         rails(J2, J2 + LAP, 0, SPLIT - GAP),
-        rest,
     ]
     body = fuse(parts)
     body = body.cut(window)
