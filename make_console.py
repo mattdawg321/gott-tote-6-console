@@ -28,7 +28,7 @@ POCKET_W = COOLER_W + 9.0  # 199.5 mm, 1 mm wider than the last pocket
 # Same outer width as the tray in the photo, 9.25 in.
 OW = 9.25 * IN  # 234.95
 RAIL_T = (OW - POCKET_W) / 2  # ~18.2 mm, enough for a #8 head
-NOSE = 530.0
+NOSE = 604.0
 
 WALL = 8.0
 FLOOR = 6.0
@@ -58,10 +58,10 @@ BED_H2C_X = 305.0
 BED_H2C_Y = 320.0
 
 # Cups are pushed forward of the cooler so a can can come out without hitting it.
-# Cubby is in front of the cups, long side left to right: 146 x 72 mm, 66 mm deep.
-CUBBY_X0, CUBBY_X1 = -73.0, 73.0
+# Cubby is in front of the cups, long side front to back: 72 x 146 mm, 66 mm deep.
+CUBBY_X0, CUBBY_X1 = -36.0, 36.0
 CUBBY_Y0 = CUP_Y0 + 116.0
-CUBBY_Y1 = CUBBY_Y0 + 72.0
+CUBBY_Y1 = CUBBY_Y0 + 146.0
 CUBBY_FLOOR = 6.0
 BIG_C = (-54.0, CUP_Y0 + 64.0)
 SML_C = (54.0, CUP_Y0 + 64.0)
