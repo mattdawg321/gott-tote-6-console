@@ -28,7 +28,7 @@ POCKET_W = COOLER_W + 9.0  # 199.5 mm, 1 mm wider than the last pocket
 # Same outer width as the tray in the photo, 9.25 in.
 OW = 9.25 * IN  # 234.95
 RAIL_T = (OW - POCKET_W) / 2  # ~18.2 mm, enough for a #8 head
-NOSE = 518.0
+NOSE = 528.0
 
 WALL = 8.0
 FLOOR = 6.0
@@ -57,15 +57,15 @@ CB_D = 2.6
 BED_H2C_X = 305.0
 BED_H2C_Y = 320.0
 
-# Both wells are 84 mm. A 12 oz can is 66 mm.
-# The cubby holds a cigarette pack (87 x 56 x 23 mm) lying flat
-# and a lighter (81 x 25 x 14 mm) beside it, with room to spare.
-CUBBY_X0, CUBBY_X1 = -60.0, 60.0
-CUBBY_Y0 = CUP_Y0 + 16.0
-CUBBY_Y1 = CUBBY_Y0 + 114.0
+# Cans sit just ahead of the rails. The cubby is in front of them:
+# 100 mm wide by 124 mm long, 66 mm deep. Slimmer than the old square.
+# A pack (87 x 56) and a lighter (81 x 25) still lie flat inside it.
+CUBBY_X0, CUBBY_X1 = -50.0, 50.0
+CUBBY_Y0 = CUP_Y0 + 106.0
+CUBBY_Y1 = CUBBY_Y0 + 124.0
 CUBBY_FLOOR = 6.0
-BIG_C = (-54.0, CUBBY_Y1 + 50.0)
-SML_C = (54.0, CUBBY_Y1 + 50.0)
+BIG_C = (-54.0, CUP_Y0 + 56.0)
+SML_C = (54.0, CUP_Y0 + 56.0)
 BIG_R = 42.0
 SML_R = 42.0
 
@@ -238,7 +238,7 @@ def cup_pod():
     # Center cubby. Deep enough to swallow a pack, wide enough for a lighter next to it.
     cubby = box(CUBBY_X0, CUBBY_Y0, CUBBY_FLOOR, CUBBY_X1, CUBBY_Y1, CUP_H + 2)
     try:
-        cubby = cubby.edges("|Z").fillet(8)
+        cubby = cubby.edges("|Z").fillet(6)
     except Exception as exc:
         print("cubby fillet skipped:", exc)
     body = body.cut(cubby)

@@ -13,7 +13,7 @@ The pocket is sized for a Gott Tote 6, model 1806: 10.5 in long by 7.5 in wide. 
 | Cooler it is built for | 10.5 x 7.5 x 9 in |
 | Pocket | 277 x 199.5 mm, 1 mm wider than the last one. Walls 78 mm tall |
 | Both wells | 84 mm, a 12 oz can is 66 mm |
-| Center cubby | 120 x 114 mm, 66 mm deep. A pack of cigarettes and a lighter |
+| Center cubby | In front of the cans. 100 x 124 mm, 66 mm deep. A pack and a lighter |
 | Overall | 518 x 235 mm. Cup pod is 251 mm wide. |
 
 If your tote measures wider than 7.5 in, do not print the long job until you check it against the pocket.
