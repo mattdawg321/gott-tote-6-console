@@ -28,7 +28,7 @@ POCKET_W = COOLER_W + 9.0  # 199.5 mm, 1 mm wider than the last pocket
 # Same outer width as the tray in the photo, 9.25 in.
 OW = 9.25 * IN  # 234.95
 RAIL_T = (OW - POCKET_W) / 2  # ~18.2 mm, enough for a #8 head
-NOSE = 528.0
+NOSE = 604.0
 
 WALL = 8.0
 FLOOR = 6.0
@@ -43,7 +43,7 @@ Y_WIN1 = 236.0
 Y_CURVE0 = 96.0
 Y_CURVE1 = Y_CURVE0 + R_CURVE  # 146
 J1 = 168.0
-J2 = 250.0
+J2 = 296.0
 LAP = 32.0
 CUP_Y0 = J2 + LAP  # 282, just past the cooler nose
 SPLIT = 14.0
@@ -57,15 +57,14 @@ CB_D = 2.6
 BED_H2C_X = 305.0
 BED_H2C_Y = 320.0
 
-# Cans sit just ahead of the rails. The cubby is in front of them:
-# 100 mm wide by 124 mm long, 66 mm deep. Slimmer than the old square.
-# A pack (87 x 56) and a lighter (81 x 25) still lie flat inside it.
-CUBBY_X0, CUBBY_X1 = -50.0, 50.0
-CUBBY_Y0 = CUP_Y0 + 106.0
-CUBBY_Y1 = CUBBY_Y0 + 124.0
+# Cups are pushed forward of the cooler so a can can come out without hitting it.
+# Cubby is in front of the cups: 72 mm wide by 146 mm long, 66 mm deep.
+CUBBY_X0, CUBBY_X1 = -36.0, 36.0
+CUBBY_Y0 = CUP_Y0 + 116.0
+CUBBY_Y1 = CUBBY_Y0 + 146.0
 CUBBY_FLOOR = 6.0
-BIG_C = (-54.0, CUP_Y0 + 56.0)
-SML_C = (54.0, CUP_Y0 + 56.0)
+BIG_C = (-54.0, CUP_Y0 + 64.0)
+SML_C = (54.0, CUP_Y0 + 64.0)
 BIG_R = 42.0
 SML_R = 42.0
 
