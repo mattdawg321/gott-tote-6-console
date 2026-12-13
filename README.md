@@ -1,6 +1,6 @@
 # Gott Tote 6 bench console
 
-Replica of the bolted tray. Tall cooler bin, hand hole, two drink wells with a center cubby, and a seat hook. Four pieces, screwed together on the rails.
+Replica of the bolted tray. Tall cooler bin, hand hole, two drink wells with a center cubby, and a seat hook. The bridge is two separate rails so each one can be oriented on its own. Screwed together on the rails.
 
 Printer is a Bambu Lab H2C. No splits.
 
@@ -24,7 +24,7 @@ PETG, 0.4 mm nozzle, 0.20 mm layers, 4 walls, 25% gyroid. Textured PEI. No suppo
 
 | Plate | Parts |
 | --- | --- |
-| 1 | `01_cooler_bay` + `02_center_bridge`, length along Y |
+| 1 | `01_cooler_bay` + `02a_bridge_left` + `02b_bridge_right` |
 | 2 | `03_cup_pod` + `04_seat_hook` |
 
 The cup pod is 273 mm wide. Put that plate on the left nozzle (325 mm) or the full bed. Flat, pockets up. Hook flange down.

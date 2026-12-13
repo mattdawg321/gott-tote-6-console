@@ -192,19 +192,28 @@ def cooler_bay(window):
     return body
 
 
-def center_bridge(window):
-    # Rails only. No center floor. Same lap and screw pattern on both ends.
+def center_rail(side):
+    """One bridge rail. side is -1 for the left rail, +1 for the right.
+    Same laps and screw holes as the old one-piece bridge.
+    """
+    if side < 0:
+        span = (-OW / 2, -OW / 2 + RAIL_T)
+        x = rail_xs()[0]
+    else:
+        span = (OW / 2 - RAIL_T, OW / 2)
+        x = rail_xs()[1]
+    x0, x1 = span
     parts = [
-        rails(J1, J1 + LAP, SPLIT + GAP, RAIL_H),
-        rails(J1 + LAP, J2, 0, RAIL_H),
-        rails(J2, J2 + LAP, 0, SPLIT - GAP),
+        box(x0, J1, SPLIT + GAP, x1, J1 + LAP, RAIL_H),
+        box(x0, J1 + LAP, 0, x1, J2, RAIL_H),
+        box(x0, J2, 0, x1, J2 + LAP, SPLIT - GAP),
     ]
     body = fuse(parts)
-    body = body.cut(window)
-    rear_pts = [(x, y) for x in rail_xs() for y in screw_ys(J1)]
-    front_pts = [(x, y) for x in rail_xs() for y in screw_ys(J2)]
-    body = body.cut(clearance_and_counterbore(rear_pts, RAIL_H))
-    body = body.cut(pilots(front_pts))
+    body = body.cut(make_window())
+    rear = [(x, y) for y in screw_ys(J1)]
+    front = [(x, y) for y in screw_ys(J2)]
+    body = body.cut(clearance_and_counterbore(rear, RAIL_H))
+    body = body.cut(pilots(front))
     return body
 
 
@@ -340,14 +349,16 @@ def main():
     print("bay...")
     bay = hook_pilots_in_bay(cooler_bay(window))
     print("bridge...")
-    bridge = center_bridge(window)
+    left = center_rail(-1)
+    right = center_rail(1)
     print("cups...")
     pod = cup_pod()
     print("hook...")
     hook = seat_hook()
     parts = {
         "01_cooler_bay": bay,
-        "02_center_bridge": bridge,
+        "02a_bridge_left": left,
+        "02b_bridge_right": right,
         "03_cup_pod": pod,
         "04_seat_hook": hook,
     }
@@ -374,7 +385,7 @@ def main():
         print(f"  wrote h2c/{name}.stl")
 
     print("rendering...")
-    shapes = [bay, bridge, pod, hook]
+    shapes = [bay, left, right, pod, hook]
     render(shapes, os.path.join(OUT, "preview_iso.png"), azim=118, elev=28)
     render(shapes, os.path.join(OUT, "preview_top.png"), azim=-90, elev=90)
     render(shapes, os.path.join(OUT, "preview_side.png"), azim=0, elev=6)
