@@ -11,10 +11,10 @@ The pocket is sized for a Gott Tote 6, model 1806: 10.5 in long by 7.5 in wide. 
 | | Size |
 | --- | --- |
 | Cooler it is built for | 10.5 x 7.5 x 9 in |
-| Pocket | 277 x 199.5 mm, 1 mm wider than the last one. Walls 78 mm tall |
-| Both wells | 84 mm, a 12 oz can is 66 mm |
-| Center cubby | Horizontal, alongside both cans. 176 x 72 mm, 66 mm deep. |
-| Overall | 530 x 235 mm. Cup pod is about 251 x 234 mm. |
+| Pocket | 281 x 203.5 mm. 2 mm larger on each side so it still fits after the cure shrink. Walls 78 mm tall |
+| Both wells | 88 mm, a 12 oz can is 66 mm |
+| Center cubby | Horizontal, alongside both cans. 180 x 76 mm, 66 mm deep. |
+| Overall | 534 x 239 mm. Cup pod is about 255 x 236 mm. |
 
 If your tote measures wider than 7.5 in, do not print the long job until you check it against the pocket.
 

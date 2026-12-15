@@ -22,13 +22,15 @@ IN = 25.4
 # Pocket is that plus a little air so the cooler drops between the rails.
 COOLER_L = 10.5 * IN
 COOLER_W = 7.5 * IN
-POCKET_L = COOLER_L + 10.0  # 276.7 mm
-POCKET_W = COOLER_W + 9.0  # 199.5 mm, 1 mm wider than the last pocket
+POCKET_L = COOLER_L + 14.0  # 280.7 mm, 2 mm longer at each end for cure shrink
+POCKET_W = COOLER_W + 13.0  # 203.5 mm, 2 mm wider on each side for cure shrink
+POCKET_Y0 = 6.0
 
-# Same outer width as the tray in the photo, 9.25 in.
-OW = 9.25 * IN  # 234.95
-RAIL_T = (OW - POCKET_W) / 2  # ~18.2 mm, enough for a #8 head
-NOSE = 530.0
+# Outer tray is 2 mm past the old edge on every side. Screw holes are not scaled.
+OW = 9.25 * IN + 4.0  # 238.95
+RAIL_T = (OW - POCKET_W) / 2
+NOSE = 532.0
+BACK = -2.0
 
 WALL = 8.0
 FLOOR = 6.0
@@ -57,17 +59,15 @@ CB_D = 2.6
 BED_H2C_X = 305.0
 BED_H2C_Y = 320.0
 
-# Cups are pushed forward of the cooler so a can can come out without hitting it.
-# Cubby runs horizontally alongside both wells, not front-to-back.
-# 176 mm left to right, 72 mm front to back, 66 mm deep.
-CUBBY_X0, CUBBY_X1 = -88.0, 88.0
-CUBBY_Y0 = CUP_Y0 + 116.0
-CUBBY_Y1 = CUBBY_Y0 + 72.0
+# Cubby is 2 mm larger on every side than the last one. Still horizontal.
+CUBBY_X0, CUBBY_X1 = -90.0, 90.0
+CUBBY_Y0 = CUP_Y0 + 114.0
+CUBBY_Y1 = CUBBY_Y0 + 76.0
 CUBBY_FLOOR = 6.0
 BIG_C = (-54.0, CUP_Y0 + 64.0)
 SML_C = (54.0, CUP_Y0 + 64.0)
-BIG_R = 42.0
-SML_R = 42.0
+BIG_R = 44.0
+SML_R = 44.0
 
 
 def box(x0, y0, z0, x1, y1, z1):
@@ -155,10 +155,10 @@ def pocket_cutter():
     # Stays inside the rails so it cannot eat the screw laps.
     cutter = box(
         -POCKET_W / 2,
-        WALL,
+        POCKET_Y0,
         FLOOR,
         POCKET_W / 2,
-        WALL + POCKET_L,
+        POCKET_Y0 + POCKET_L,
         BIN_H + 10,
     )
     try:
@@ -171,9 +171,9 @@ def pocket_cutter():
 def cooler_bay(window):
     y_end = J1 + LAP
     parts = [
-        box(-OW / 2, 0, 0, OW / 2, Y_WIN0 + 2, FLOOR),
-        box(-OW / 2, 0, 0, OW / 2, WALL, BIN_H),
-        rails(0, Y_CURVE1, 0, BIN_H),
+        box(-OW / 2, BACK, 0, OW / 2, Y_WIN0 + 2, FLOOR),
+        box(-OW / 2, BACK, 0, OW / 2, WALL, BIN_H),
+        rails(BACK, Y_CURVE1, 0, BIN_H),
         rails(Y_WIN0, J1, 0, RAIL_H),
         rails(J1, y_end, 0, SPLIT - GAP),
     ]
