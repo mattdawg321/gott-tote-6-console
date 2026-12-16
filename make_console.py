@@ -29,7 +29,7 @@ POCKET_Y0 = 6.0
 # Outer tray is 2 mm past the old edge on every side. Screw holes are not scaled.
 OW = 9.25 * IN + 4.0  # 238.95
 RAIL_T = (OW - POCKET_W) / 2
-NOSE = 532.0
+NOSE = 512.95
 BACK = -2.0
 
 WALL = 8.0
@@ -45,7 +45,7 @@ Y_WIN1 = 236.0
 Y_CURVE0 = 96.0
 Y_CURVE1 = Y_CURVE0 + R_CURVE  # 146
 J1 = 168.0
-J2 = 296.0
+J2 = 276.95  # 3/4 in shorter than 296, so the bridge rails are shorter
 LAP = 32.0
 CUP_Y0 = J2 + LAP  # 282, just past the cooler nose
 SPLIT = 14.0
